@@ -1,0 +1,7 @@
+.DS_Store
+
+grafana-data/
+prometheus-data/
+
+*.log
+.env

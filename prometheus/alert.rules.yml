@@ -1,0 +1,57 @@
+groups:
+  - name: external-monitoring-alerts
+    interval: 60s
+    rules:
+      - alert: WebApplicationUnavailable
+        expr: probe_success == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Application unavailable from {{ $labels.region }}"
+          description: "External monitoring failed from {{ $labels.city }} for {{ $labels.target }}"
+
+      - alert: WebApplicationSlow
+        expr: probe_duration_seconds > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Application is slow from {{ $labels.region }}"
+          description: "Response time is above 3 seconds from {{ $labels.city }}"
+
+      - alert: DnsResolveSlow
+        expr: probe_dns_lookup_time_seconds > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "DNS resolve is slow from {{ $labels.region }}"
+          description: "DNS lookup time is above 1 second from {{ $labels.city }}"
+
+      - alert: TcpConnectSlow
+        expr: probe_http_duration_seconds{phase="connect"} > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "TCP connect is slow from {{ $labels.region }}"
+          description: "TCP connect time is above 1 second from {{ $labels.city }}"
+
+      - alert: TlsHandshakeSlow
+        expr: probe_http_duration_seconds{phase="tls"} > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "TLS handshake is slow from {{ $labels.region }}"
+          description: "TLS handshake time is above 1 second from {{ $labels.city }}"
+
+      - alert: BadHttpStatusCode
+        expr: probe_http_status_code < 200 or probe_http_status_code >= 400
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Bad HTTP status from {{ $labels.region }}"
+          description: "HTTP status code is {{ $value }} from {{ $labels.city }}"

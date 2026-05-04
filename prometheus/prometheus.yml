@@ -1,0 +1,79 @@
+global:
+  scrape_interval: 60s
+  evaluation_interval: 60s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+rule_files:
+  - /etc/prometheus/alert.rules.yml
+
+scrape_configs:
+  - job_name: "msk"
+    scrape_interval: 60s
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://google.com
+        labels:
+          region: "MSK"
+          city: "Moscow"
+          monitoring_type: "external"
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: target
+      - target_label: instance
+        replacement: "blackbox-msk:9115"
+      - target_label: __address__
+        replacement: blackbox-msk:9115
+
+  - job_name: "nsk"
+    scrape_interval: 60s
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://google.com
+        labels:
+          region: "NSK"
+          city: "Novosibirsk"
+          monitoring_type: "external"
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: target
+      - target_label: instance
+        replacement: "blackbox-nsk:9115"
+      - target_label: __address__
+        replacement: blackbox-nsk:9115
+
+  - job_name: "vvo"
+    scrape_interval: 60s
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://google.com
+        labels:
+          region: "VVO"
+          city: "Vladivostok"
+          monitoring_type: "external"
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: target
+      - target_label: instance
+        replacement: "blackbox-vvo:9115"
+      - target_label: __address__
+        replacement: blackbox-vvo:9115
